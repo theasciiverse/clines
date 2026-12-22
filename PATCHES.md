@@ -68,10 +68,6 @@ here does not use configure and the scores moved to the player's folder.
   after an xterm answer. The GPM read passes its WINDOW * through a cast
   to Gpm_Wgetch's real prototype, which gpm.h leaves out.
 
-Windows: not built. The game is plain curses now (no signals or timers),
-so PDCurses would mostly do; what remains is getpwuid() for the score
-file's name (the user name from the environment instead) and mkdir()'s
-mode argument.
 - **How to play it, at the top of README.** A short note on installing and
   starting it with av, or from a release archive; the original text follows
   unchanged.
@@ -88,3 +84,26 @@ mode argument.
   clicks: each move is the one that makes the longest line.
 - `.github/workflows/release.yml`: static Linux in Alpine (x86_64,
   aarch64, no GPM) and macOS (x86_64, arm64), plus SHA256SUMS, on a tag.
+
+## Windows
+
+Windows x64 (`x86_64-pc-windows-gnu`) and ARM64 (`aarch64-pc-windows-gnu`),
+added 2026-12-22, built by `asciiverse/build-windows.sh` in MSYS2 with clang
+(UCRT64 on `windows-2025`, CLANGARM64 on `windows-11-arm`) and zipped with
+the program at the top. It draws in the Windows console through PDCurses
+3.9 (`asciiverse/win-pdcurses.sh`, pinned by its commit, linked in
+statically, so the program needs only Windows' own DLLs). Packaging files:
+
+- `asciiverse/win-compat.h`, included before every file: what the code
+  needs from POSIX and MinGW's C library does not have (`mkdir()` with a
+  mode, `drand48()`, `srandom()`, signal numbers Windows lacks, user ids).
+- `asciiverse/win/`: stand-ins for Unix-only headers (`pwd.h` answers with
+  the Windows user, `netinet/in.h` gives the byte-order calls).
+- `asciiverse/win-curses/`: PDCurses' `curses.h` with ncurses' names
+  (`<ncurses.h>`, a real `getch()`, `ESCDELAY`).
+
+Changes for it:
+
+- `src/main.c`: the score folder is `%APPDATA%\clines` on Windows, which
+  has no `HOME`; the score file is named after the Windows user (through
+  `asciiverse/win/pwd.h`).

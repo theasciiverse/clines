@@ -29,6 +29,20 @@ static const char * data_dir(void) {
 
     if (dir) { return dir; }
 
+#ifdef _WIN32
+    /* Asciiverse: Windows has no HOME; the player's folder is %APPDATA% */
+    {
+        const char * appdata = getenv("APPDATA");
+        if (appdata && *appdata) {
+            len = strlen(appdata) + sizeof("/clines");
+            dir = (char*)malloc(len);
+            if (dir) { snprintf(dir, len, "%s/clines", appdata); }
+        }
+    }
+    if (dir) {
+        /* made below, as the other folders */
+    } else
+#endif
     if (xdg && *xdg == '/') {
         len = strlen(xdg) + sizeof("/clines");
         dir = (char*)malloc(len);

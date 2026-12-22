@@ -3,3 +3,5 @@ stage/
 dist/
 __pycache__/
 /clines-config.h
+/build/
+/stage-win/
